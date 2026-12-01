@@ -1,0 +1,168 @@
+---
+name: hex-logo
+description: Draw a hex logo (sticker) for an R package in code. An R script writes SVG as text and renders it with rsvg to man/figures/logo.png. Use when asked to create, redesign, port, or tweak an R package's hex logo or sticker, or to make a blank placeholder hex.
+---
+
+# Hex logos for R packages
+
+Each logo is one self-contained script, `man/figures/logo.R`. It builds SVG
+markup as a character vector and renders it to `man/figures/logo.png` with
+`rsvg`. Don't use ggplot2 or hexSticker. Hand-written SVG gives exact control
+over geometry, gradients, clipping, and text, and the script stays the source
+of truth for the logo.
+
+## Files in this skill
+
+- `logo-template.R`: the skeleton that every logo shares. Copy it to
+  `man/figures/logo.R` and fill it in.
+- `logo-placeholder.R`: a blank hex of the same shape, for packages that don't
+  have a logo yet.
+- `examples/`: finished logos. Before drawing, read the one or two that are
+  closest to what you are making.
+  - `strait.R`: two mirrored umbrella plots, computed with the package's own
+    functions and scaled to fit the hex's geometry exactly. It's flat and
+    line-drawn. It checks that the font is installed, and it uses
+    `systemfonts::glyph_info()` to centre each letter by its ink.
+  - `unsum.R`: a TeX sigma broken into pieces, with a word drawn as one bent
+    tube. It turns a font glyph into a polygon with
+    `systemfonts::glyph_outline()`, so the result doesn't depend on fonts at
+    render time. Behind the word is a texture of histograms, each one a
+    sample that the package generates.
+  - `roundwork.R`: a magnifying glass. It shows linear and radial gradients
+    (brass, wood, glass), a blurred drop shadow (`feGaussianBlur`), a lens
+    clip path, and a part drawn along the x-axis and then rotated into place.
+  - `recalc.R`: a printing calculator. It calls the package's own function to
+    get the data printed on the tape, draws a dot-matrix font from a bitmap
+    list, and lays out the keypad with `expand.grid()`.
+  - `port.R`: containers stacked as the lower triangle of a correlation
+    matrix and coloured by value with `colorRamp()`. It also draws a wave
+    path and sets the name centred on the lower corners.
+  - `parvenu.R`: a low-poly portrait made of triangles (`shard()` and
+    `fan()`), with a named point table under `# fmt: skip`, pinstripes
+    clipped to a shape, and outlined text using `paint-order="stroke"`.
+  - `trailer.R`: a retro TV with rounded rects and scanlines. It gets a glow
+    by putting a wide, translucent stroke under a thin line.
+  - `scrutiny.R`: ports an existing raster logo to the shared hex. It cuts
+    the subject out of a PNG with magick, embeds it as a base64 `<image>`,
+    and uses `stopifnot()` to confirm that it clears the border.
+
+## Geometry (identical in every logo)
+
+- `viewBox="0 0 520 600"`, centre (260, 300), pointy top. The vertices are
+  (260, 10), (511.1, 155), (511.1, 445), (260, 590), (8.9, 445), (8.9, 155).
+- The sides are vertical at x = 8.9 and x = 511.1, so the full width of 502
+  is available for y between 155 and 445. Above and below that band, the
+  width narrows in a straight line to the tips. Above y = 155, the half-width
+  is `251.1 * (y - 10) / 145`. The slanted edges are at 30 degrees to the
+  horizontal.
+- Apothem 251.1. The border is `stroke-width="16"` with
+  `stroke-linejoin="round"`, so it covers the outer 8 units. Anything that
+  must be fully visible needs a further margin of about 10 units, which puts
+  it within a hex distance of 233 from the centre. To check this, use the
+  hex distance function from `scrutiny.R`:
+  `pmax(abs(x), abs(x / 2 + sqrt(3) / 2 * y), abs(-x / 2 + sqrt(3) / 2 * y))`.
+- Draw in this order: a `<g clip-path="url(#hex)">` that holds the background
+  rect and the content, and then the border polygon with `fill="none"` on
+  top. Content may run off the edges on purpose (tape leaving through the
+  top, shoulders cut off at the bottom). The clip and the border tidy it.
+
+## Output size
+
+The script writes two files from the same SVG:
+
+- `man/figures/logo.png` at `width = 240`, which gives 240x277. This is the
+  size `usethis::use_logo()` produces: twice the 139 px height of the README
+  logo, so it stays sharp on high-DPI screens. It ships with the package and
+  is used by the README, pkgdown, and the favicons.
+- `man/figures/logo-large.png` at `width = 1040`, the sharp copy for slides
+  and print. 1200 px tall is 600 dpi on a standard 2-inch sticker, so larger
+  adds nothing. `.Rbuildignore` keeps it out of the package.
+
+Never ship the large one. `man/figures/` goes into the source tarball and is
+installed with the package, so every user would download it, at 4–10 times
+the size of the small one and with no visible benefit. pkgdown copies all of
+`man/figures/` to the website as well, which is harmless: no page loads the
+large file.
+
+## Design
+
+- **One concept.** Show what the package does as a visual metaphor, ideally
+  one that plays on its name. strait leaves a narrow channel between two
+  umbrella plots. port is cargo on a quay. trailer is a TV ghost image that
+  trails the picture. roundwork is a lens that magnifies the unrounding
+  interval. Write the concept as a prose paragraph in the script header
+  before drawing anything. If the user hasn't given a concept, offer 2–3 and
+  let them choose.
+- **Make it true.** If the picture shows data, compute the data with the
+  package itself, or use input that the package accepts. strait draws its
+  arches with `sd_max_muilwijk()`, unsum samples from `closure_generate()`,
+  recalc runs `recalc_independent_t_d()`, and port uses a matrix that
+  `check_corr_psd()` certifies. Load the package with
+  `pkgload::load_all(quiet = TRUE)`.
+- **Readable at sticker size.** The logo appears about 139 px tall in READMEs
+  and 32 px as a favicon. Use a few large shapes, strong contrast between the
+  subject and the background, and no small text or digits. Set the package
+  name large, or leave it out only when the image alone is distinctive.
+- **Palette.** Name every colour in a variable at the top of the script. The
+  border is either a darker shade of the background or an accent taken from
+  the subject.
+- **Depth, if wanted.** Use gradients and soft shadows instead of outlines on
+  everything. Examples are a lighter top face over a darker edge, an offset
+  translucent copy of a shape as its shadow, and `feGaussianBlur`. A flat
+  design (strait) works just as well.
+- **Fonts.** Use only open fonts, and name them in the header so that users
+  know what to install. Fonts used so far: Space Grotesk (sans), Linux
+  Libertine or Libertinus Serif (serif), Ubuntu Mono (mono), and Latin Modern
+  Math (from TeX). rsvg substitutes a missing font without warning, so stop
+  the script when the font is missing:
+  `stopifnot(family %in% systemfonts::system_fonts()$family)`. Alternatively,
+  convert the glyphs to outlines with `systemfonts::glyph_outline()`, as
+  unsum does, and the rendered logo no longer needs the font at all.
+- **Text placement.** Use `text-anchor="middle"` at x = 260. To centre a
+  lowercase word vertically on a line at y, set the baseline at about
+  `y + 0.35 * font_size`. For exact placement, measure the glyphs with
+  `systemfonts::glyph_info()`, as strait does. Text can also be rotated.
+
+## Code style
+
+- Build the SVG with `sprintf()` and `paste()` in a character vector. For
+  repeated elements such as ticks, keys, or scanlines, pass vectors to
+  `sprintf()` instead of writing a loop.
+- Write helpers only for things that repeat, such as `pts()` or a shape that
+  is drawn several times.
+- Comments are plain prose about what each part depicts and why it looks
+  that way, not about what the code does.
+- Keep lines at or under 80 characters, and split long attribute strings with
+  `paste()`. Put `# fmt: skip` above hand-aligned coordinate tables.
+- The script's dependencies (rsvg, systemfonts, magick, ...) don't go in
+  DESCRIPTION.
+
+## Workflow
+
+1. Read the package (DESCRIPTION, README, main functions) to learn what it
+   does.
+2. Agree on the concept with the user.
+3. Copy `logo-template.R` to `man/figures/logo.R` and write the header.
+4. Check the fonts.
+5. Render from the package root:
+   `perl -e 'alarm 60; exec @ARGV' Rscript man/figures/logo.R`.
+6. **Look at the result.** View both files: `logo.png` shows the logo at
+   roughly README size, which is how most people will see it, and
+   `logo-large.png` shows the details. Fix overlaps,
+   shapes that collide with the border, weak contrast, and cramped text.
+   Expect several rounds, and look again after every change.
+7. Connect the logo to the package (once):
+   - Add `^man/figures/logo\.R$` and `^man/figures/logo-large\.png$` to
+     `.Rbuildignore`.
+   - Change the README.Rmd heading to
+     `# pkgname <img src="man/figures/logo.png" align="right" height="139" alt="" />`
+     and re-knit it. This is the line `usethis::use_logo()` prints.
+     `use_logo()` itself isn't needed because the script already writes the
+     right size. Run non-interactively, it also won't replace an existing
+     logo unless `options(usethis.overwrite = TRUE)` is set and the package
+     uses git.
+   - pkgdown finds `man/figures/logo.png` automatically. After every logo
+     change, rebuild the favicons with
+     `pkgdown::build_favicons(overwrite = TRUE)`. It calls a web service, so
+     ask the user first. The favicons go in `pkgdown/favicon/`, so make sure
+     `.Rbuildignore` has `^pkgdown$`.
