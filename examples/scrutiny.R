@@ -1,7 +1,7 @@
 # This script draws man/figures/logo.png from the drawing in
-# man/figures/logo-full-size-old-design.png; run from the package root. It gives
-# the logo the hex of strait, unsum, roundwork, and the other packages around
-# scrutiny: the same size, border width, and rounded corners.
+# man/figures/logo-full-size-old-design.png; run from the package root. It sets
+# the drawing into the hex of logo-template.R: its size, border width, and
+# rounded corners.
 #
 # The pig is cut out of the drawing and set into the new hex, a little larger
 # and centered so that it stays clear of the wider border. The clouds are

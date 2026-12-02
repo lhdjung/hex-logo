@@ -1,6 +1,6 @@
 # This script draws logo-placeholder.png, a blank logo for packages that don't
-# have one yet, e.g., in a grid of a developer's packages. It has the same hex
-# shape and border as the package logos made with logo-template.R.
+# have one yet. It has the same hex shape and border as the package logos made
+# with logo-template.R.
 
 fill <- "white"
 border <- "black"

@@ -42,7 +42,7 @@ of truth for the logo.
     clipped to a shape, and outlined text using `paint-order="stroke"`.
   - `trailer.R`: a retro TV with rounded rects and scanlines. It gets a glow
     by putting a wide, translucent stroke under a thin line.
-  - `scrutiny.R`: ports an existing raster logo to the shared hex. It cuts
+  - `scrutiny.R`: ports an existing raster logo to this hex. It cuts
     the subject out of a PNG with magick, embeds it as a base64 `<image>`,
     and uses `stopifnot()` to confirm that it clears the border.
 

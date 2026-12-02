@@ -4,8 +4,8 @@
 #
 # Containers stacked on the quay of a port. They hold a correlation table: the
 # containers are stacked as the lower triangle of a 4 x 4 matrix, the diagonal
-# of 1s forming the steps, as in the package's earlier logo. The table is one
-# that check_corr_psd() certifies as consistent, so the cargo is fit to ship.
+# of 1s forming the steps. The table is one that check_corr_psd() certifies as
+# consistent, so the cargo is fit to ship.
 
 sky <- "#cfe3f1"
 water <- "#1d5a8e"
