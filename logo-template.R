@@ -1,15 +1,17 @@
 # This script draws man/figures/logo.png; run from the package root. The text is
-# set in Space Grotesk, an open font. Before drawing, install Space Grotesk.
+# set in <font>, an open font. Before drawing, install <font>.
 #
 # <The concept, in prose: what the picture shows, and how that relates to what
 # the package does or to its name.>
 
 # rsvg falls back to another font without a word, so check it is installed
-stopifnot("Space Grotesk" %in% systemfonts::system_fonts()$family)
+family <- "<font>"
+stopifnot(family %in% systemfonts::system_fonts()$family)
 
-background <- "#1d5a8e"
-border <- "#0f3a5f"
-ink <- "#f4ede0"
+# Grey placeholders: choose a palette that suits the concept
+background <- "#808080"
+border <- "#404040"
+ink <- "#ffffff"
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
@@ -23,10 +25,11 @@ content <- c(
   sprintf(
     paste(
       '<text x="260" y="%.1f" text-anchor="middle"',
-      'font-family="Space Grotesk, sans-serif" font-weight="bold"',
+      'font-family="%s" font-weight="bold"',
       'font-size="84" fill="%s">pkgname</text>'
     ),
     300 + 0.35 * 84, # centered on y = 300
+    family,
     ink
   )
 )

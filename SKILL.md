@@ -7,9 +7,8 @@ description: Draw a hex logo (sticker) for an R package in code. An R script wri
 
 Each logo is one self-contained script, `man/figures/logo.R`. It builds SVG
 markup as a character vector and renders it to `man/figures/logo.png` with
-`rsvg`. Don't use ggplot2 or hexSticker. Hand-written SVG gives exact control
-over geometry, gradients, clipping, and text, and the script stays the source
-of truth for the logo.
+`rsvg`. Hand-written SVG gives exact control over geometry, gradients,
+clipping, and text, and the script stays the source of truth for the logo.
 
 ## Files in this skill
 
@@ -18,7 +17,9 @@ of truth for the logo.
 - `logo-placeholder.R`: a blank hex of the same shape, for packages that don't
   have a logo yet.
 - `examples/`: finished logos. Before drawing, read the one or two that are
-  closest to what you are making.
+  closest to what you are making. They show techniques, not a house style:
+  don't carry over their palettes, fonts, or illustrative look unless the
+  user asks for it.
   - `strait.R`: two mirrored umbrella plots, computed with the package's own
     functions and scaled to fit the hex's geometry exactly. It's flat and
     line-drawn. It checks that the font is installed, and it uses
@@ -93,28 +94,21 @@ large file.
   interval. Write the concept as a prose paragraph in the script header
   before drawing anything. If the user hasn't given a concept, offer 2–3 and
   let them choose.
-- **Make it true.** If the picture shows data, compute the data with the
-  package itself, or use input that the package accepts. strait draws its
-  arches with `sd_max_muilwijk()`, unsum samples from `closure_generate()`,
-  recalc runs `recalc_independent_t_d()`, and port uses a matrix that
-  `check_corr_psd()` certifies. Load the package with
+- **Use package functions where they fit.** If the picture shows data and the
+  overall design allows it, compute that data with the package itself, or use
+  input that the package accepts, rather than drawing made-up numbers. strait
+  draws its arches with `sd_max_muilwijk()`, unsum samples from
+  `closure_generate()`, recalc runs `recalc_independent_t_d()`, and port uses
+  a matrix that `check_corr_psd()` certifies. Load the package with
   `pkgload::load_all(quiet = TRUE)`.
 - **Readable at sticker size.** The logo appears about 139 px tall in READMEs
   and 32 px as a favicon. Use a few large shapes, strong contrast between the
   subject and the background, and no small text or digits. Set the package
   name large, or leave it out only when the image alone is distinctive.
-- **Palette.** Name every colour in a variable at the top of the script. The
-  border is either a darker shade of the background or an accent taken from
-  the subject.
-- **Depth, if wanted.** Use gradients and soft shadows instead of outlines on
-  everything. Examples are a lighter top face over a darker edge, an offset
-  translucent copy of a shape as its shadow, and `feGaussianBlur`. A flat
-  design (strait) works just as well.
+- **Palette.** Name every colour in a variable at the top of the script.
 - **Fonts.** Use only open fonts, and name them in the header so that users
-  know what to install. Fonts used so far: Space Grotesk (sans), Linux
-  Libertine or Libertinus Serif (serif), Ubuntu Mono (mono), and Latin Modern
-  Math (from TeX). rsvg substitutes a missing font without warning, so stop
-  the script when the font is missing:
+  know what to install. rsvg substitutes a missing font without warning, so
+  stop the script when the font is missing:
   `stopifnot(family %in% systemfonts::system_fonts()$family)`. Alternatively,
   convert the glyphs to outlines with `systemfonts::glyph_outline()`, as
   unsum does, and the rendered logo no longer needs the font at all.
