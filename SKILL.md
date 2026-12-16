@@ -43,7 +43,7 @@ Paths are relative to the folder of this file, not to the R package.
     list, and lays out the keypad with `expand.grid()`.
   - `port.R`: containers stacked as the lower triangle of a correlation
     matrix and coloured by value with `colorRamp()`. It also draws a wave
-    path and sets the name centred on the lower corners.
+    path and sets the name just below the level of the lower corners.
   - `parvenu.R`: a low-poly portrait made of triangles (`shard()` and
     `fan()`), with a named point table under `# fmt: skip`, pinstripes
     clipped to a shape, and outlined text using `paint-order="stroke"`.
@@ -51,7 +51,9 @@ Paths are relative to the folder of this file, not to the R package.
     by putting a wide, translucent stroke under a thin line.
   - `scrutiny.R`: ports an existing raster logo to this hex. It cuts
     the subject out of a PNG with magick, embeds it as a base64 `<image>`,
-    and uses `stopifnot()` to confirm that it clears the border.
+    and uses `stopifnot()` to confirm that it clears the border. The name,
+    kept from the old drawing, is small and low in contrast, so don't follow
+    it there.
 
 ## Geometry (identical in every logo)
 
@@ -116,16 +118,21 @@ large file.
   text or digits that the viewer needs to read: those on port's containers and
   recalc's keys are only decoration. Set the package name large, or leave it
   out only when the image alone is distinctive.
-- **Palette.** Name every colour in a variable at the top of the script.
+- **Palette.** Name the main colours (background, border, text, accents) in
+  variables at the top of the script. Shades used only once, such as the
+  facets of parvenu's face or gradient stops, can stay inline.
 - **Fonts.** Use only open fonts, and name them in the header so that users
-  know what to install. rsvg substitutes a missing font without warning, so
-  stop the script when the font is missing:
-  `stopifnot(family %in% systemfonts::system_fonts()$family)`. Put the name in
-  single quotes inside the attribute, as in `font-family="'Exo 2'"`. Without
-  them, a name with a word that starts with a digit is invalid, and rsvg
-  substitutes another font even though the check passed. Alternatively,
-  convert the glyphs to outlines with `systemfonts::glyph_outline()`, as
-  unsum does, and the rendered logo no longer needs the font at all.
+  know what to install. rsvg substitutes a font that it can't find without
+  warning, so keep the check in `logo-template.R`, which stops the script when
+  that happens. Looking the font up in `systemfonts::system_fonts()`, as some
+  examples do, isn't enough: rsvg can't find every font listed there. The
+  check also stops if the font is the very one that rsvg falls back to. If
+  so, choose another font. Put the name in single quotes inside the attribute,
+  as in `font-family="'Exo 2'"`. Without them, a name with a word that starts
+  with a digit is invalid, and rsvg substitutes another font even though the
+  check passed. Alternatively, convert the glyphs to outlines with
+  `systemfonts::glyph_outline()`, as unsum does, and the rendered logo no
+  longer needs the font at all.
 - **Text placement.** Use `text-anchor="middle"` at x = 260. To centre a
   lowercase word vertically on a line at y, set the baseline at about
   `y + 0.25 * font_size`, half the height of an x. For capitals, use 0.35.
@@ -151,11 +158,16 @@ large file.
 1. Read the package (DESCRIPTION, README, main functions) to learn what it
    does.
 2. Agree on the concept with the user.
-3. Copy `logo-template.R` to `man/figures/logo.R` and write the header. The
-   script overwrites `man/figures/logo.png`. If the package already has a logo
-   that no script draws, first make sure that it is committed to git, or copy
-   it to a place outside the package.
-4. Check the fonts.
+3. Check whether the package already has a `man/figures/logo.R`.
+   - If it does and the user wants changes to that logo, edit the script. Don't
+     copy the template over it.
+   - Otherwise, copy `logo-template.R` to `man/figures/logo.R` and write the
+     header. This replaces any existing `logo.R`, and running the script
+     replaces `logo.png` and `logo-large.png`. First make sure that the
+     existing files are committed to git, or copy them to a place outside the
+     package.
+4. Choose a font, and install it if needed. The script stops if rsvg can't
+   find it.
 5. Render from the package root: `Rscript man/figures/logo.R`.
 6. **Look at the result.** View both files: `logo.png` shows the logo at
    roughly README size, which is how most people will see it, and

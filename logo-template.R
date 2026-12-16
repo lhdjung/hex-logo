@@ -4,9 +4,25 @@
 # <The concept, in prose: what the picture shows, and how that relates to what
 # the package does or to its name.>
 
-# rsvg falls back to another font without a word, so check it is installed
 family <- "<font>"
-stopifnot(family %in% systemfonts::system_fonts()$family)
+
+# rsvg falls back to another font without a word, so check that it finds this
+# one: a sample must look different from the same sample in a made-up font
+sample_in <- function(family) {
+  svg <- sprintf(
+    paste(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="120">',
+      '<text x="5" y="80" font-size="60" font-family="\'%s\'">Hamburg</text>',
+      "</svg>"
+    ),
+    family
+  )
+  rsvg::rsvg(charToRaw(svg))
+}
+stopifnot(
+  "rsvg can't find the font" =
+    !identical(sample_in(family), sample_in("No Such Font"))
+)
 
 # Grey placeholders: choose a palette that suits the concept
 background <- "#808080"

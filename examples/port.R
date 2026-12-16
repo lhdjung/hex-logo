@@ -175,7 +175,7 @@ svg <- c(
   ),
   waves(sea + 8, 5, 52, water),
   # the baseline sits below the hex's lower corners (y = 445) by half the
-  # height of the letters, so the word is centered on their level
+  # height of a capital, so the word hangs a little below their level
   sprintf(
     paste(
       '<text x="260" y="%.1f" text-anchor="middle"',
