@@ -8,6 +8,9 @@
 # series is plotted with its ghost behind it. The text is set in Ubuntu Mono,
 # an open font.
 
+# rsvg falls back to another font without a word, so check it is installed
+stopifnot("Ubuntu Mono" %in% systemfonts::system_fonts()$family)
+
 wood_light <- "#e6a24a"
 wood_dark <- "#b8702a"
 border_color <- wood_light

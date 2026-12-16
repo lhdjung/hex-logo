@@ -129,7 +129,10 @@ k2 <- crack(186, 356)
 
 pieces <- c(
   sprintf(
-    '<g fill="%s" transform="translate(260 300) scale(%g) translate(-260 -300)">',
+    paste(
+      '<g fill="%s"',
+      'transform="translate(260 300) scale(%g) translate(-260 -300)">'
+    ),
     gold,
     0.96
   ),

@@ -7,12 +7,21 @@
 # before rounding: anything up to half a step to either side. By default,
 # unround() allows rounding up or down from 5, so both bounds are included.
 
+# rsvg falls back to another font without a word, so check it is installed
+stopifnot(any(
+  c("Linux Libertine Display O", "Linux Libertine O", "Libertinus Serif") %in%
+    systemfonts::system_fonts()$family
+))
+
 paper <- "#f3ead8"
 ink <- "#1f3a5f"
 band <- "#e8955a"
 border <- "#1f3a5f"
 
-font <- 'font-family="Linux Libertine Display O, Linux Libertine O, Libertinus Serif, serif"'
+font <- paste(
+  'font-family="Linux Libertine Display O, Linux Libertine O, Libertinus',
+  'Serif, serif"'
+)
 
 cx <- 260 # the lens
 cy <- 360
@@ -36,7 +45,10 @@ number_line <- function(scale, minor, major, size) {
       size / 8
     ),
     sprintf(
-      '<line x1="%.1f" y1="%g" x2="%.1f" y2="%g" stroke="%s" stroke-width="%g"/>',
+      paste(
+        '<line x1="%.1f" y1="%g" x2="%.1f" y2="%g" stroke="%s"',
+        'stroke-width="%g"/>'
+      ),
       x,
       cy - ifelse(is_major, size * 0.5, size * 0.25),
       x,
@@ -79,7 +91,10 @@ brass_bands <- c("#fbe9b0", "#d6a64a", "#8c611e", "#e6c06a", "#6a4512")
 defs <- c(
   sprintf(
     paste0(
-      '<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="%g" y1="%g" x2="%g" y2="%g">',
+      paste(
+        '<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="%g"',
+        'y1="%g" x2="%g" y2="%g">'
+      ),
       "%s</linearGradient>"
     ),
     cx - lr,
@@ -91,7 +106,10 @@ defs <- c(
   # the inner lip of the rim catches light from the other side
   sprintf(
     paste0(
-      '<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="%g" y1="%g" x2="%g" y2="%g">',
+      paste(
+        '<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="%g"',
+        'y1="%g" x2="%g" y2="%g">'
+      ),
       "%s</linearGradient>"
     ),
     cx + lr,
@@ -101,7 +119,10 @@ defs <- c(
     stops(c(0, 0.3, 0.5, 0.7, 1), brass_bands)
   ),
   sprintf(
-    '<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">%s</linearGradient>',
+    paste(
+      '<linearGradient id="brass" x1="0" y1="0" x2="0"',
+      'y2="1">%s</linearGradient>'
+    ),
     stops(
       c(0, 0.25, 0.45, 0.8, 1),
       c("#7a5418", "#f4dc95", "#d9a948", "#8a5f1c", "#5e3f10")
@@ -114,7 +135,10 @@ defs <- c(
   # the glass is a little darker toward its edge, where it is thinnest
   sprintf(
     paste0(
-      '<radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="%g" cy="%g" r="%g"',
+      paste(
+        '<radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="%g"',
+        'cy="%g" r="%g"'
+      ),
       ' fx="%g" fy="%g">%s</radialGradient>'
     ),
     cx,
@@ -124,7 +148,10 @@ defs <- c(
     cy - 30,
     stops(c(0, 0.75, 1), c("#f4f8f9", "#e1ecf0", "#c7d9e0"))
   ),
-  '<filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>'
+  paste(
+    '<filter id="shadow" x="-20%" y="-20%" width="140%"',
+    'height="140%"><feGaussianBlur stdDeviation="6"/></filter>'
+  )
 )
 
 # The handle, drawn along the x-axis from the center and then turned to the
@@ -185,7 +212,10 @@ handle <- c(
 
 # A soft shadow on the paper, cast down and to the right.
 shadow <- c(
-  '<g filter="url(#shadow)" fill="#3a2a10" fill-opacity="0.28" transform="translate(7,9)">',
+  paste(
+    '<g filter="url(#shadow)" fill="#3a2a10" fill-opacity="0.28"',
+    'transform="translate(7,9)">'
+  ),
   sprintf('<circle cx="%g" cy="%g" r="%g"/>', cx, cy, lr + 9),
   sprintf('<g transform="rotate(45 %g %g)">', cx, cy),
   gsub(' fill="url\\(#%s\\)"', "", handle_shape),
@@ -218,7 +248,10 @@ lens <- c(
   inner,
   # the rim's shadow on the inside of the glass
   sprintf(
-    '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="#1f3a5f" stroke-opacity="0.1" stroke-width="12"/>',
+    paste(
+      '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="#1f3a5f"',
+      'stroke-opacity="0.1" stroke-width="12"/>'
+    ),
     cx,
     cy,
     lr - 2
@@ -229,13 +262,19 @@ lens <- c(
     lr - 22,
     1.12 * pi,
     1.38 * pi,
-    'stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-opacity="0.75"'
+    paste(
+      'stroke="#fff" stroke-width="7" stroke-linecap="round"',
+      'stroke-opacity="0.75"'
+    )
   ),
   arc(
     lr - 22,
     1.42 * pi,
     1.46 * pi,
-    'stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-opacity="0.75"'
+    paste(
+      'stroke="#fff" stroke-width="7" stroke-linecap="round"',
+      'stroke-opacity="0.75"'
+    )
   ),
   arc(
     lr - 18,
@@ -246,19 +285,28 @@ lens <- c(
   "</g>",
   # the rim: a broad band, a stepped lip inside it, and fine dark edges
   sprintf(
-    '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#rim)" stroke-width="16"/>',
+    paste(
+      '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#rim)"',
+      'stroke-width="16"/>'
+    ),
     cx,
     cy,
     lr + 2
   ),
   sprintf(
-    '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#lip)" stroke-width="4"/>',
+    paste(
+      '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="url(#lip)"',
+      'stroke-width="4"/>'
+    ),
     cx,
     cy,
     lr - 6
   ),
   sprintf(
-    '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="#4a300c" stroke-width="1.2" stroke-opacity="0.7"/>',
+    paste(
+      '<circle cx="%g" cy="%g" r="%g" fill="none" stroke="#4a300c"',
+      'stroke-width="1.2" stroke-opacity="0.7"/>'
+    ),
     cx,
     cy,
     c(lr + 10, lr - 4, lr - 8)
@@ -268,7 +316,10 @@ lens <- c(
     lr + 5,
     1.05 * pi,
     1.55 * pi,
-    'stroke="#fff8dc" stroke-width="2" stroke-linecap="round" stroke-opacity="0.7"'
+    paste(
+      'stroke="#fff8dc" stroke-width="2" stroke-linecap="round"',
+      'stroke-opacity="0.7"'
+    )
   )
 )
 
@@ -276,7 +327,10 @@ pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(c(260, 511.1, 511.1, 260, 8.9, 8.9), c(10, 155, 445, 590, 445, 155))
 
 svg <- c(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" width="520" height="600">',
+  paste(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600"',
+    'width="520" height="600">'
+  ),
   "<defs>",
   defs,
   "</defs>",
@@ -288,13 +342,19 @@ svg <- c(
   handle,
   lens,
   sprintf(
-    '<text x="260" y="200" text-anchor="middle" %s font-size="76" fill="%s">roundwork</text>',
+    paste(
+      '<text x="260" y="200" text-anchor="middle" %s font-size="76"',
+      'fill="%s">roundwork</text>'
+    ),
     font,
     ink
   ),
   "</g>",
   sprintf(
-    '<polygon points="%s" fill="none" stroke="%s" stroke-width="16" stroke-linejoin="round"/>',
+    paste(
+      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
+      'stroke-linejoin="round"/>'
+    ),
     hexs,
     border
   ),

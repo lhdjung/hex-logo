@@ -14,16 +14,19 @@ clipping, and text, and the script stays the source of truth for the logo.
 
 - `logo-template.R`: the skeleton that every logo shares. Copy it to
   `man/figures/logo.R` and fill it in.
-- `logo-placeholder.R`: a blank hex of the same shape, for packages that don't
-  have a logo yet.
+- `logo-placeholder.R`: draws a blank hex of the same shape, for packages that
+  don't have a logo yet. Run it from the package root instead of steps 2–6 of
+  the workflow. It writes only `man/figures/logo.png`, and stops if that file
+  exists.
 - `examples/`: finished logos. Before drawing, read the one or two that are
   closest to what you are making. They show techniques, not a house style:
   don't carry over their palettes, fonts, or illustrative look unless the
   user asks for it.
   - `strait.R`: two mirrored umbrella plots, computed with the package's own
     functions and scaled to fit the hex's geometry exactly. It's flat and
-    line-drawn. It checks that the font is installed, and it uses
-    `systemfonts::glyph_info()` to centre each letter by its ink.
+    line-drawn, and it uses `systemfonts::glyph_info()` to centre each letter
+    by its ink. Its thin lines and small letters fade at favicon size, so
+    don't follow it there.
   - `unsum.R`: a TeX sigma broken into pieces, with a word drawn as one bent
     tube. It turns a font glyph into a polygon with
     `systemfonts::glyph_outline()`, so the result doesn't depend on fonts at
@@ -66,6 +69,8 @@ clipping, and text, and the script stays the source of truth for the logo.
   rect and the content, and then the border polygon with `fill="none"` on
   top. Content may run off the edges on purpose (tape leaving through the
   top, shoulders cut off at the bottom). The clip and the border tidy it.
+  The clip only matters for content that reaches the edge: strait has none, so
+  it fills the hex polygon directly and does without.
 
 ## Output size
 
@@ -114,7 +119,8 @@ large file.
   unsum does, and the rendered logo no longer needs the font at all.
 - **Text placement.** Use `text-anchor="middle"` at x = 260. To centre a
   lowercase word vertically on a line at y, set the baseline at about
-  `y + 0.35 * font_size`. For exact placement, measure the glyphs with
+  `y + 0.25 * font_size`, half the height of an x. For capitals, use 0.35.
+  Fonts differ, so for exact placement, measure the glyphs with
   `systemfonts::glyph_info()`, as strait does. Text can also be rotated.
 
 ## Code style
@@ -150,7 +156,10 @@ large file.
      `.Rbuildignore`.
    - Change the README.Rmd heading to
      `# pkgname <img src="man/figures/logo.png" align="right" height="139" alt="" />`
-     and re-knit it. This is the line `usethis::use_logo()` prints.
+     and re-knit it. If the package has a pkgdown site, link the logo to it
+     and describe the link:
+     `<a href="URL"><img src="man/figures/logo.png" align="right" height="139" alt="pkgname website" /></a>`.
+     These are the lines `usethis::use_logo()` prints.
      `use_logo()` itself isn't needed because the script already writes the
      right size. Run non-interactively, it also won't replace an existing
      logo unless `options(usethis.overwrite = TRUE)` is set and the package

@@ -1,10 +1,15 @@
-# This script draws logo-placeholder.png, a blank logo for packages that don't
-# have one yet. It has the same hex shape and border as the package logos made
-# with logo-template.R.
+# This script draws man/figures/logo.png, a blank logo for packages that don't
+# have one yet; run from the package root. It has the same hex shape and border
+# as the package logos made with logo-template.R.
 
 fill <- "white"
 border <- "black"
-out <- "logo-placeholder.png"
+out <- "man/figures/logo.png"
+
+stopifnot(
+  "Run this from the package root" = file.exists("DESCRIPTION"),
+  "The package already has a logo" = !file.exists(out)
+)
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
@@ -29,7 +34,8 @@ svg <- c(
   "</svg>"
 )
 
-# Write logo to disk
+# Write logo to disk, at the size of usethis::use_logo()
+dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
 svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
-rsvg::rsvg_png(svg_path, out, width = 1040)
+rsvg::rsvg_png(svg_path, out, width = 240)
