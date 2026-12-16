@@ -25,7 +25,7 @@ content <- c(
   sprintf(
     paste(
       '<text x="260" y="%.1f" text-anchor="middle"',
-      'font-family="%s" font-weight="bold"',
+      'font-family="\'%s\'" font-weight="bold"',
       'font-size="84" fill="%s">pkgname</text>'
     ),
     300 + 0.25 * 84, # lowercase centered on y = 300; for capitals, 0.35

@@ -1,6 +1,7 @@
 ---
 name: hex-logo
 description: Draw a hex logo (sticker) for an R package in code. An R script writes SVG as text and renders it with rsvg to man/figures/logo.png. Use when asked to create, redesign, port, or tweak an R package's hex logo or sticker, or to make a blank placeholder hex.
+compatibility: Needs R with the packages rsvg and systemfonts.
 ---
 
 # Hex logos for R packages
@@ -12,12 +13,14 @@ clipping, and text, and the script stays the source of truth for the logo.
 
 ## Files in this skill
 
+Paths are relative to the folder of this file, not to the R package.
+
 - `logo-template.R`: the skeleton that every logo shares. Copy it to
   `man/figures/logo.R` and fill it in.
 - `logo-placeholder.R`: draws a blank hex of the same shape, for packages that
   don't have a logo yet. Run it from the package root instead of steps 2–6 of
-  the workflow. It writes only `man/figures/logo.png`, and stops if that file
-  exists.
+  the workflow. It writes only `man/figures/logo.png`, and stops if the
+  package already has a logo.
 - `examples/`: finished logos. Before drawing, read the one or two that are
   closest to what you are making. They show techniques, not a house style:
   don't carry over their palettes, fonts, or illustrative look unless the
@@ -25,8 +28,8 @@ clipping, and text, and the script stays the source of truth for the logo.
   - `strait.R`: two mirrored umbrella plots, computed with the package's own
     functions and scaled to fit the hex's geometry exactly. It's flat and
     line-drawn, and it uses `systemfonts::glyph_info()` to centre each letter
-    by its ink. Its thin lines and small letters fade at favicon size, so
-    don't follow it there.
+    by its ink. Its thin lines fade at favicon size, so don't follow it
+    there.
   - `unsum.R`: a TeX sigma broken into pieces, with a word drawn as one bent
     tube. It turns a font glyph into a polygon with
     `systemfonts::glyph_outline()`, so the result doesn't depend on fonts at
@@ -85,7 +88,7 @@ The script writes two files from the same SVG:
   adds nothing. `.Rbuildignore` keeps it out of the package.
 
 Never ship the large one. `man/figures/` goes into the source tarball and is
-installed with the package, so every user would download it, at 4–10 times
+installed with the package, so every user would download it, at 3–11 times
 the size of the small one and with no visible benefit. pkgdown copies all of
 `man/figures/` to the website as well, which is harmless: no page loads the
 large file.
@@ -107,14 +110,20 @@ large file.
   a matrix that `check_corr_psd()` certifies. Load the package with
   `pkgload::load_all(quiet = TRUE)`.
 - **Readable at sticker size.** The logo appears about 139 px tall in READMEs
-  and 32 px as a favicon. Use a few large shapes, strong contrast between the
-  subject and the background, and no small text or digits. Set the package
-  name large, or leave it out only when the image alone is distinctive.
+  and 32 px as a favicon. At 139 px, the name must be easy to read. At 32 px,
+  it may blur, but the main shape must still be recognizable. Use a few large
+  shapes, strong contrast between the subject and the background, and no small
+  text or digits that the viewer needs to read: those on port's containers and
+  recalc's keys are only decoration. Set the package name large, or leave it
+  out only when the image alone is distinctive.
 - **Palette.** Name every colour in a variable at the top of the script.
 - **Fonts.** Use only open fonts, and name them in the header so that users
   know what to install. rsvg substitutes a missing font without warning, so
   stop the script when the font is missing:
-  `stopifnot(family %in% systemfonts::system_fonts()$family)`. Alternatively,
+  `stopifnot(family %in% systemfonts::system_fonts()$family)`. Put the name in
+  single quotes inside the attribute, as in `font-family="'Exo 2'"`. Without
+  them, a name with a word that starts with a digit is invalid, and rsvg
+  substitutes another font even though the check passed. Alternatively,
   convert the glyphs to outlines with `systemfonts::glyph_outline()`, as
   unsum does, and the rendered logo no longer needs the font at all.
 - **Text placement.** Use `text-anchor="middle"` at x = 260. To centre a
@@ -142,15 +151,21 @@ large file.
 1. Read the package (DESCRIPTION, README, main functions) to learn what it
    does.
 2. Agree on the concept with the user.
-3. Copy `logo-template.R` to `man/figures/logo.R` and write the header.
+3. Copy `logo-template.R` to `man/figures/logo.R` and write the header. The
+   script overwrites `man/figures/logo.png`. If the package already has a logo
+   that no script draws, first make sure that it is committed to git, or copy
+   it to a place outside the package.
 4. Check the fonts.
-5. Render from the package root:
-   `perl -e 'alarm 60; exec @ARGV' Rscript man/figures/logo.R`.
+5. Render from the package root: `Rscript man/figures/logo.R`.
 6. **Look at the result.** View both files: `logo.png` shows the logo at
    roughly README size, which is how most people will see it, and
-   `logo-large.png` shows the details. Fix overlaps,
-   shapes that collide with the border, weak contrast, and cramped text.
-   Expect several rounds, and look again after every change.
+   `logo-large.png` shows the details. Fix overlaps, shapes that collide with
+   the border, weak contrast, and cramped text. Expect several rounds, and look
+   again after every change. Before you finish, also view it at favicon size,
+   written to a temporary folder:
+   `Rscript -e 'source("man/figures/logo.R"); rsvg::rsvg_png(svg_path, "<folder>/logo-32.png", height = 32)'`.
+   If you can't view images, say so, and ask the user to look and to describe
+   what is off. Don't call a logo finished that nobody has looked at.
 7. Connect the logo to the package (once):
    - Add `^man/figures/logo\.R$` and `^man/figures/logo-large\.png$` to
      `.Rbuildignore`.
@@ -164,8 +179,11 @@ large file.
      right size. Run non-interactively, it also won't replace an existing
      logo unless `options(usethis.overwrite = TRUE)` is set and the package
      uses git.
-   - pkgdown finds `man/figures/logo.png` automatically. After every logo
-     change, rebuild the favicons with
+   - pkgdown finds `man/figures/logo.png` automatically, unless there is a
+     `logo.svg` in `man/figures/`, or a `logo.svg` or `logo.png` in the package
+     root. It uses those first, so the website and the favicons would keep the
+     old logo. If there is one, ask the user whether to remove it.
+   - After every logo change, rebuild the favicons with
      `pkgdown::build_favicons(overwrite = TRUE)`. It calls a web service, so
      ask the user first. The favicons go in `pkgdown/favicon/`, so make sure
      `.Rbuildignore` has `^pkgdown$`.

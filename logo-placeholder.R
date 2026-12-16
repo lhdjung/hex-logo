@@ -6,9 +6,12 @@ fill <- "white"
 border <- "black"
 out <- "man/figures/logo.png"
 
+# The places where pkgdown looks for a logo
+logos <- c("logo.svg", "man/figures/logo.svg", "logo.png", out)
+
 stopifnot(
   "Run this from the package root" = file.exists("DESCRIPTION"),
-  "The package already has a logo" = !file.exists(out)
+  "The package already has a logo" = !any(file.exists(logos))
 )
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")

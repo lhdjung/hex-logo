@@ -139,7 +139,7 @@ svg <- c(
   half,
   "</g>",
   sprintf(
-    '<g font-family="%s" font-weight="500" font-size="%g" fill="%s">',
+    '<g font-family="\'%s\'" font-weight="500" font-size="%g" fill="%s">',
     family,
     size,
     paper
