@@ -147,8 +147,8 @@ cabinet <- c(
 )
 
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 defs <- c(
@@ -195,15 +195,12 @@ svg <- c(
     'font-family="Ubuntu Mono, DejaVu Sans Mono, monospace" font-weight="bold"',
     'font-size="70" fill="#f2c46b">trailer</text>'
   ),
-  '</g>',
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border_color
   ),
+  '</g>',
   '</svg>'
 )
 

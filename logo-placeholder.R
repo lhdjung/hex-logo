@@ -16,8 +16,8 @@ stopifnot(
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 svg <- c(
@@ -25,10 +25,11 @@ svg <- c(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600"',
     'width="520" height="600">'
   ),
+  sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hexs),
   sprintf(
     paste(
-      '<polygon points="%s" fill="%s" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
+      '<polygon points="%s" fill="%s" stroke="%s" stroke-width="42"',
+      'clip-path="url(#hex)"/>'
     ),
     hexs,
     fill,

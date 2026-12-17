@@ -58,24 +58,27 @@ Paths are relative to the folder of this file, not to the R package.
 ## Geometry (identical in every logo)
 
 - `viewBox="0 0 520 600"`, centre (260, 300), pointy top. The vertices are
-  (260, 10), (511.1, 155), (511.1, 445), (260, 590), (8.9, 445), (8.9, 155).
-- The sides are vertical at x = 8.9 and x = 511.1, so the full width of 502
-  is available for y between 155 and 445. Above and below that band, the
-  width narrows in a straight line to the tips. Above y = 155, the half-width
-  is `251.1 * (y - 10) / 145`. The slanted edges are at 30 degrees to the
-  horizontal.
-- Apothem 251.1. The border is `stroke-width="16"` with
-  `stroke-linejoin="round"`, so it covers the outer 8 units. Anything that
-  must be fully visible needs a further margin of about 10 units, which puts
-  it within a hex distance of 233 from the centre. To check this, use the
-  hex distance function from `scrutiny.R`:
+  (260, 0), (520, 150), (520, 450), (260, 600), (0, 450), (0, 150), so the hex
+  fills the whole image, as in the tidyverse stickers.
+- The sides are vertical at x = 0 and x = 520. Above y = 150, the half-width
+  is `260 * y / 150`, and below y = 450, it narrows in the same way. The
+  slanted edges are at 30 degrees to the horizontal.
+- Apothem 260. The border covers the outer 21 units, 4% of the width, and its
+  corners are sharp. Both are as in the tidyverse stickers. It is drawn with
+  `stroke-width="42"`, centred on the hex's edge, and the clip cuts off the
+  outer half.
+- Inside the border, the tips are at y = 24 and y = 576, and the sides at
+  x = 21 and x = 499, from y = 162 to y = 438. Anything that must be fully
+  visible needs a further margin of about 10 units, which puts it within a hex
+  distance of 229 from the centre. To check this, use the hex distance
+  function from `scrutiny.R`:
   `pmax(abs(x), abs(x / 2 + sqrt(3) / 2 * y), abs(-x / 2 + sqrt(3) / 2 * y))`.
-- Draw in this order: a `<g clip-path="url(#hex)">` that holds the background
-  rect and the content, and then the border polygon with `fill="none"` on
+- Draw everything in one `<g clip-path="url(#hex)">`: first the background
+  rect, then the content, and then the border polygon with `fill="none"` on
   top. Content may run off the edges on purpose (tape leaving through the
   top, shoulders cut off at the bottom). The clip and the border tidy it.
-  The clip only matters for content that reaches the edge: strait has none, so
-  it fills the hex polygon directly and does without.
+  Don't leave the border out of the clip: it would be cut off at the sides of
+  the image but stick out at the slanted edges.
 
 ## Output size
 
@@ -121,6 +124,10 @@ large file.
 - **Palette.** Name the main colours (background, border, text, accents) in
   variables at the top of the script. Shades used only once, such as the
   facets of parvenu's face or gradient stops, can stay inline.
+- **Border colour.** The safe choice, and the usual one in the tidyverse, is a
+  darker shade of the background (stringr, lubridate) or a dark neutral
+  (ggplot2). On a nearly black background, use a dark grey that is lighter than
+  it (tibble, tidyverse). A bright accent also works (knitr).
 - **Fonts.** Use only open fonts, and name them in the header so that users
   know what to install. rsvg substitutes a font that it can't find without
   warning, so keep the check in `logo-template.R`, which stops the script when

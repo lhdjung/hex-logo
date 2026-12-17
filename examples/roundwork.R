@@ -32,7 +32,7 @@ zoom <- 2
 # and long ticks every `major`, both in steps.
 number_line <- function(scale, minor, major, size) {
   at <- seq(-5, 5, by = minor) # in steps away from the center
-  at <- at[abs(at) * scale <= 300]
+  at <- at[abs(at) * scale < 230] # clear of the border
   x <- cx + at * scale
   # long ticks only well inside the hex
   is_major <- abs(at / major - round(at / major)) < 1e-9 & abs(at * scale) < 200
@@ -324,7 +324,7 @@ lens <- c(
 )
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
-hexs <- pts(c(260, 511.1, 511.1, 260, 8.9, 8.9), c(10, 155, 445, 590, 445, 155))
+hexs <- pts(c(260, 520, 520, 260, 0, 0), c(0, 150, 450, 600, 450, 150))
 
 svg <- c(
   paste(
@@ -349,15 +349,12 @@ svg <- c(
     font,
     ink
   ),
-  "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 

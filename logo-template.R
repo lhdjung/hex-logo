@@ -31,12 +31,12 @@ ink <- "#ffffff"
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 # The picture. Everything here is clipped to the hex, so shapes may run off its
-# edges; the border covers the outer 8 units.
+# edges; the border covers the outer 21 units.
 content <- c(
   sprintf(
     paste(
@@ -61,15 +61,13 @@ svg <- c(
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', background),
   content,
-  "</g>",
+  # the clip hides the outer half of the stroke and keeps the corners sharp
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 

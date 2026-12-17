@@ -43,8 +43,8 @@ r <- matrix(
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 # The top of the quay, and the waterline a little below it
@@ -174,7 +174,7 @@ svg <- c(
     hull
   ),
   waves(sea + 8, 5, 52, water),
-  # the baseline sits below the hex's lower corners (y = 445) by half the
+  # the baseline sits below the hex's lower corners (y = 450) by half the
   # height of a capital, so the word hangs a little below their level
   sprintf(
     paste(
@@ -182,19 +182,16 @@ svg <- c(
       'font-family="Space Grotesk, sans-serif" font-weight="bold"',
       'font-size="%g" fill="%s">port</text>'
     ),
-    445 + 0.349 * font_size,
+    450 + 0.349 * font_size,
     font_size,
     cream
   ),
-  "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 

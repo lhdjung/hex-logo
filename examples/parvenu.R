@@ -245,7 +245,7 @@ cravat <- c(
   shard("#f3d34a", 218, 420, 224, 428, 218, 436, 212, 428)
 )
 
-hexs <- pts(260, 10, 511.1, 155, 511.1, 445, 260, 590, 8.9, 445, 8.9, 155)
+hexs <- pts(260, 0, 520, 150, 520, 450, 260, 600, 0, 450, 0, 150)
 
 font <- paste(
   'font-family="Linux Libertine O, Linux Libertine, Libertinus Serif, serif"',
@@ -280,14 +280,11 @@ svg <- c(
   cravat,
   sprintf('<text x="36" y="248" text-anchor="start" %s>par</text>', font),
   sprintf('<text x="478" y="334" text-anchor="end" %s>venu</text>', font),
-  '</g>',
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="#d9a62a" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="#d9a62a" stroke-width="42"/>',
     hexs
   ),
+  '</g>',
   '</svg>'
 )
 
