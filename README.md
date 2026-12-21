@@ -5,8 +5,9 @@ The agent writes an R script, `man/figures/logo.R`, that builds the logo as SVG
 and renders it to PNG. The script stays in your package, so you can tweak and
 redraw the logo at any time.
 
-![Hex logos of parvenu, port, recalc, scrutiny, strait, roundwork, trailer, and
-unsum](examples/logos.png)
+![Hex logos of parvenu, port, recalc, scrutiny, strait, roundwork, trailer,
+unsum, psychdsish, and truffle, with a second design each for port and
+recalc](examples/logos.png)
 
 The skill follows the open [Agent Skills](https://agentskills.io) format, so it
 isn't tied to one model or vendor. It works best with a model that can view
@@ -61,8 +62,8 @@ For a blank hex until you have a real logo, ask for a placeholder.
 - `SKILL.md`: the instructions the agent follows
 - `logo-template.R`: the starting point for a new logo
 - `logo-placeholder.R`: draws the blank hex
-- `examples/`: the logo scripts of eight R packages. They are there to be
-  read; some run only inside their own package.
+- `examples/`: the logo scripts of ten R packages, two of which have two
+  designs. They are there to be read; some run only inside their own package.
 
 ## License
 

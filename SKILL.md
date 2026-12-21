@@ -26,7 +26,8 @@ Paths are relative to the folder of this file, not to the R package.
   don't carry over their palettes, fonts, or illustrative look unless the
   user asks for it.
   - `strait.R`: two mirrored umbrella plots, computed with the package's own
-    functions and scaled to fit the hex's geometry exactly. It's flat and
+    functions and scaled to fit the hex's geometry exactly. They are drawn
+    upright and then turned as a group, from corner to corner. It's flat and
     line-drawn, and it uses `systemfonts::glyph_info()` to centre each letter
     by its ink. Its thin lines fade at favicon size, so don't follow it
     there.
@@ -41,9 +42,25 @@ Paths are relative to the folder of this file, not to the R package.
   - `recalc.R`: a printing calculator. It calls the package's own function to
     get the data printed on the tape, draws a dot-matrix font from a bitmap
     list, and lays out the keypad with `expand.grid()`.
+  - `recalc-pocket.R`: a simpler, flat design for the same package, a pocket
+    calculator with blank keys. It sets the dot-matrix letters by their own
+    widths. It also draws the pkgdown favicons itself, with magick, instead of
+    sending the logo to a web service.
   - `port.R`: containers stacked as the lower triangle of a correlation
     matrix and coloured by value with `colorRamp()`. It also draws a wave
     path and sets the name just below the level of the lower corners.
+  - `port-porthole.R`: another design for the same package, a brass porthole
+    above a ship's waterline. It shows glass made from a clip path, faint
+    bands of reflection, and arcs of highlight, and it splits the background
+    into two fields, with the name on the darker one.
+  - `psychdsish.R`: a plate between a fork and a spoon, redrawn from a raster
+    logo as a few flat shapes. It draws the name as outlines, with contours
+    joined into one path per letter so that the holes stay open, and gets the
+    font with `systemfonts::require_font()`.
+  - `truffle.R`: a pig above ground and the name below it, also redrawn from a
+    raster logo. It is traced in the pixel coordinates of the old image, which
+    one transform then places in the hex. Fills and outlines are separate
+    paths, so an outline can stay open where two parts of the body meet.
   - `parvenu.R`: a low-poly portrait made of triangles (`shard()` and
     `fan()`), with a named point table under `# fmt: skip`, pinstripes
     clipped to a shape, and outlined text using `paint-order="stroke"`.
