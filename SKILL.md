@@ -61,6 +61,10 @@ Paths are relative to the folder of this file, not to the R package.
     raster logo. It is traced in the pixel coordinates of the old image, which
     one transform then places in the hex. Fills and outlines are separate
     paths, so an outline can stay open where two parts of the body meet.
+  - `sced.R`: a briefcase that is the hex itself, so the picture has no
+    background. It's flat, with a few large shapes. The stitching is a smaller
+    hex drawn side by side, with a whole number of dashes on each side so that
+    all six corners match.
   - `parvenu.R`: a low-poly portrait made of triangles (`shard()` and
     `fan()`), with a named point table under `# fmt: skip`, pinstripes
     clipped to a shape, and outlined text using `paint-order="stroke"`.
